@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S and M Data Analysis Services</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #02010a;
+            --accent-cyan: #00f2ff;
+            --accent-pink: #ff007a;
+            --text-slate: #94a3b8;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border-blue: #3b82f6;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        
+        html { scroll-behavior: smooth; } /* Added for smooth internal links */
+
+        body { 
+            background-color: var(--bg-dark); 
+            color: white; 
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- CONSOLIDATED NAVBAR --- */
+        .navbar-hud {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 9999;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 2px solid var(--border-blue);
+            font-family: 'Space Mono', monospace;
+            overflow: hidden;
+        }
+
+        .nav-container {
+            max-width: 98%;
+            margin: 0 auto;
+            padding: 10px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area { display: flex; align-items: center; }
+        
+        .main-logo {
+            height: 70px; /* Balanced height */
+            width: auto;
+            background: white;
+            padding: 5px;
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .brand-text { margin-left: 20px; line-height: 1.1; }
+        .brand-text .title {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            word-spacing: 8px;
+        }
+        .brand-text .subtitle {
+            font-size: 0.8rem;
+            color: var(--border-blue);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .actions-area { display: flex; align-items: center; gap: 40px; }
+        .nav-menu { display: flex; gap: 25px; }
+
+        .nav-link {
+            text-decoration: none;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        .nav-link:hover { color: var(--accent-cyan); text-shadow: 0 0 10px var(--accent-cyan); }
+
+        /* HUD SEARCH BAR */
+        .search-wrapper { position: relative; display: flex; align-items: center; }
+        .search-wrapper input {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-blue);
+            color: var(--border-blue);
+            padding: 8px 15px 8px 35px;
+            border-radius: 2px;
+            font-family: monospace;
+            width: 200px;
+            outline: none;
+            transition: 0.4s ease;
+        }
+        .search-wrapper input:focus { width: 280px; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+        .search-icon { position: absolute; left: 10px; color: var(--border-blue); pointer-events: none; }
+
+        /* ANIMATIONS */
+        .nav-sweep {
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+            animation: sweep 12s infinite;
+        }
+        @keyframes sweep { 0% { left: -100%; } 20% { left: 150%; } 100% { left: 150%; } }
+
+        .adventure-slide img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            filter: grayscale(20%) contrast(1.1);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1100px) {
+            .brand-text .title { font-size: 1.2rem; }
+            .nav-menu { gap: 15px; }
+            .search-wrapper input { width: 150px; }
+        }
+#hero {
+    padding-top: 120px; /* Gives space so the navbar doesn't cover your title */
+}
+/* Project Card HUD Style */
+.project-card {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(0, 242, 255, 0.2);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.4s ease-in-out;
+}
+
+.project-card:hover {
+    border-color: #00f2ff;
+    box-shadow: 0 0 40px rgba(0, 242, 255, 0.15);
+    transform: translateY(-5px);
+}
+
+.project-img-frame {
+    height: 350px;
+    width: 100%;
+    overflow: hidden;
+    border-bottom: 2px solid rgba(0, 242, 255, 0.3);
+}
+
+.project-img-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.project-card:hover .project-img-frame img {
+    transform: scale(1.08);
+}
+
+.project-tag {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #00f2ff;
+    color: #000;
+    font-family: 'Space Mono', monospace;
+    font-weight: 800;
+    font-size: 0.7rem;
+    padding: 5px 15px;
+    z-index: 10;
+    letter-spacing: 1px;
+}
+
+.project-info {
+    padding: 30px;
+}
+
+.project-info h3 {
+    color: #fff;
+    font-size: 1.4rem;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+.project-info p {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+#custom-cursor {
+    width: 20px;
+    height: 20px;
+    border: 1px solid #00f2ff;
+    position: fixed;
+    pointer-events: none;
+    z-index: 99999;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: width 0.3s, height 0.3s, background 0.3s;
+}
+#custom-cursor::after {
+    content: '';
+    width: 2px;
+    height: 2px;
+    background: #00f2ff;
+    border-radius: 50%;
+}
+.cursor-hover {
+    width: 45px !important;
+    height: 45px !important;
+    background: rgba(0, 242, 255, 0.15);
+    border-style: dashed;
+}
+/* Initial state for the reveal animation */
+.project-card, .hud-card, .stat-item, #hero h1, #hero p {
+    opacity: 0;
+    transform: translateY(30px);
+    will-change: transform, opacity;
+}
+
+/* Optional: add a slight glow to cards as they arrive */
+.init-complete .project-card, .init-complete .hud-card {
+    box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+    transition: box-shadow 1s ease;
+}
+    </style>
+</head>
+
+<body>
+<div id="custom-cursor"></div>
+
+<audio id="glitch-sound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
+
+<div id="loader" style="position:fixed; inset:0; background:#02010a; z-index:10000; display:flex; justify-content:center; align-items:center; font-family:'Space Mono', monospace; color:#00f2ff; flex-direction:column;">
+    <div style="width:300px;">
+        <div id="loader-text" style="font-size:0.7rem; letter-spacing:2px; margin-bottom:10px;">INITIALIZING_SYSTEM...</div>
+        <div style="width:100%; height:2px; background:rgba(0, 242, 255, 0.1); position:relative; overflow:hidden;">
+            <div id="loader-bar" style="width:0%; height:100%; background:#00f2ff; box-shadow:0 0 15px #00f2ff;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.5rem; opacity:0.5; margin-top:8px;">
+            <span>CEBU_NODE_ONLINE</span>
+            <span id="loader-perc">0%</span>
+        </div>
+    </div>
+</div>
+
+    <header class="navbar-hud">
+        <div class="nav-container">
+            <div class="logo-area">
+                <img src="logo.png" alt="Logo" class="main-logo">
+                <div class="brand-text">
+                    <strong class="title">S and M Data Analysis Services</strong>
+                    <small class="subtitle">Empowering Smarter Maps, Smarter Decisions</small>
+                </div>
+            </div>
+            <div class="actions-area">
+                <nav class="nav-menu">
+                    <a href="#hero" class="nav-link">HOME</a>
+                    <a href="#about" class="nav-link">ABOUT</a>
+                    <a href="#services" class="nav-link">SERVICES</a>
+                    <a href="#contact" class="nav-link">CONTACT</a>
+                </nav>
+                <div class="search-wrapper">
+                    <span class="search-icon">⌕</span>
+                    <input type="text" id="search" placeholder="SYSTEM_QUERY...">
+                </div>
+            </div>
+        </div>
+        <div class="nav-sweep"></div>
+    </header>
+<!-- HERO SECTION -->
+
+<section id="hero" style="min-height: 100vh; display: flex; align-items: center; padding: 120px 80px 80px 80px; background: #02010a; position: relative; overflow: hidden; font-family: 'Poppins', sans-serif; z-index: 1;">
+    
+    <div class="grid-bg"></div>
+
+    <div style="flex: 1; z-index: 20; position: relative;">
+        <div style="display: inline-block; padding: 5px 15px; border: 1px solid #ff007a; color: #ff007a; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-bottom: 20px; letter-spacing: 2px; background: rgba(255, 0, 122, 0.05);">
+            SYSTEM STATUS: RECONSTRUCTING
+        </div>
+        <h1 style="font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; margin-bottom: 20px; font-weight: 800; color: #fff; text-transform: uppercase;">
+            S AND M DATA<br>
+            <span style="color: #00f2ff; text-shadow: 0 0 20px rgba(0, 242, 255, 0.5);">ANALYSIS</span>
+        </h1>
+        <p style="color: #b0a9c7; margin-bottom: 35px; max-width: 450px; font-size: 1rem; line-height: 1.6;">
+            Turning messy spatial coordinates into <span style="color: #fff;">structured 3D intelligence</span> through rapid processing.
+        </p>
+       
+    </div>
+
+    <div style="flex: 1; display: flex; justify-content: center; align-items: center; perspective: 2500px; height: 600px; position: relative; z-index: 10;">
+        <div class="chaos-cluster">
+            <div class="img-node node-1" style="--d: 0s;"><img src="images/map1.jpg"></div>
+            <div class="img-node node-2" style="--d: -2s;"><img src="images/map2.jpg"></div>
+            <div class="img-node node-3" style="--d: -4s;"><img src="images/map3.jpg"></div>
+            <div class="img-node node-4" style="--d: -6s;"><img src="images/map4.jpg"></div>
+            <div class="img-node node-5" style="--d: -8s;"><img src="images/map5.jpg"></div>
+            <div class="img-node node-6" style="--d: -10s;"><img src="images/map6.jpg"></div>
+            <div class="img-node node-7" style="--d: -12s;"><img src="images/map7.jpg"></div>
+            <div class="img-node node-8" style="--d: -14s;"><img src="images/map8.jpg"></div>
+        </div>
+    </div>
+
+    <style>
+        /* Force the Navbar to stay on top */
+        .navbar-hud {
+            z-index: 9999 !important;
+        }
+
+        .grid-bg {
+            position: absolute; inset: 0; 
+            background-image: radial-gradient(rgba(0, 242, 255, 0.08) 1px, transparent 1px); 
+            background-size: 40px 40px; 
+        }
+
+        .chaos-cluster { 
+            position: relative; width: 100%; height: 100%; transform-style: preserve-3d; 
+        }
+
+        .img-node {
+            position: absolute; 
+            width: 380px; 
+            height: 250px;
+            transform-style: preserve-3d; 
+            opacity: 0;
+            animation: messyRollingReconstruction 16s linear infinite;
+            animation-delay: var(--d);
+            pointer-events: none; /* Prevents images from blocking button clicks */
+        }
+
+        .img-node img {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: saturate(1.8) contrast(1.1) brightness(1.1);
+            border: 2px solid #00f2ff;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.4);
+        }
+
+        /* Updated messy swirling animation */
+        @keyframes messyRollingReconstruction {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+            }
+            20% {
+                opacity: 0.8;
+                transform: translate3d(100px, -100px, -300px) rotateX(720deg) rotateY(540deg) rotateZ(360deg);
+            }
+            40% {
+                opacity: 1;
+                transform: translate3d(-150px, 100px, -600px) rotateX(1080deg) rotateY(900deg) rotateZ(540deg);
+            }
+            60% {
+                opacity: 1;
+                transform: translate3d(80px, -50px, -400px) rotateX(1440deg) rotateY(1260deg) rotateZ(720deg);
+            }
+            80% {
+                opacity: 1;
+                transform: translate3d(-60px, 70px, -200px) rotateX(1800deg) rotateY(1620deg) rotateZ(900deg);
+            }
+            90%, 100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 400px) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+            }
+        }
+
+        /* Nodes positioned relatively lower to avoid the top header area */
+        .node-1 { top: 20%; left: 5%; }
+        .node-2 { top: 45%; left: 20%; }
+        .node-3 { top: 15%; left: 15%; }
+        .node-4 { top: 35%; left: -10%; }
+        .node-5 { top: 25%; left: 30%; }
+        .node-6 { top: 55%; left: 10%; }
+        .node-7 { top: 10%; left: -5%; }
+        .node-8 { top: 40%; left: 12%; }
+
+        .cyber-outline {
+            background: transparent; border: 1px solid #00f2ff; color: #00f2ff; 
+            padding: 15px 35px; font-weight: 700; cursor: pointer; transition: 0.3s;
+            position: relative; z-index: 30;
+        }
+        .cyber-outline:hover { background: #00f2ff; color: #000; box-shadow: 0 0 20px #00f2ff; }
+        
+        /* MOBILE & TABLET OPTIMIZATIONS */
+        @media (max-width: 992px) {
+            #hero {
+                flex-direction: column; /* Stacks text on top of images */
+                padding: 100px 20px 40px 20px !important;
+                text-align: center;
+                justify-content: flex-start;
+            }
+
+            /* Center the text container and remove the max-width restriction */
+            #hero > div:first-of-type {
+                margin-bottom: 50px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            #hero h1 {
+                font-size: 2.5rem !important; /* Smaller text for mobile */
+                margin-bottom: 15px;
+            }
+
+            #hero p {
+                margin: 0 auto 30px auto;
+                font-size: 0.9rem;
+            }
+
+            /* Shrink and center the 3D Image Cluster container */
+            #hero > div:last-of-type {
+                height: 300px !important; /* Half height on mobile */
+                width: 100%;
+                perspective: 1500px; /* Reduced perspective for smaller screens */
+            }
+
+            .img-node {
+                width: 250px !important; /* Smaller images on mobile */
+                height: 160px !important;
+                left: 50% !important; /* Center them horizontally */
+                margin-left: -125px; /* Offset by half width to perfect center */
+            }
+        }
+
+       
+
+    </style>
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="section" id="about" style="padding: 100px 20px; max-width: 1200px; margin: 0 auto; color: white; background: #02010a;">
+  
+  <div style="background: rgba(0, 242, 255, 0.02); border: 1px solid rgba(0, 242, 255, 0.15); border-radius: 16px; padding: 40px; margin-bottom: 40px; border-top: 4px solid #00f2ff;">
+    
+    <h2 style="color: #00f2ff; font-weight: 800; text-transform: uppercase; text-align: center; font-size: 2.2rem; margin-bottom: 20px; letter-spacing: 2px;">Company Story</h2>
+    
+    <p style="color: #94a3b8; line-height: 1.8; text-align: center; max-width: 900px; margin: 0 auto 40px auto; font-size: 1.1rem;">
+      S and M Data Analysis Services provides innovative GIS, 3D modeling, and digital twin solutions to
+      empower smarter maps and smarter decisions. Located in <span style="color: #00f2ff; font-weight: bold;">Agujo, Daanbantayan, Cebu</span>.
+    </p>
+
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 30px;">
+      <div style="flex: 1; min-width: 280px; text-align: center; padding: 10px;">
+        <h3 style="color: #00f2ff; margin-bottom: 15px; font-size: 1.2rem; letter-spacing: 1px;">MISSION</h3>
+        <p style="color: #94a3b8; font-size: 0.95rem; line-height: 1.6; margin: 0;">Deliver precise and innovative GIS and 3D solutions that empower smarter decision-making.</p>
+      </div>
+      <div style="flex: 1; min-width: 280px; text-align: center; padding: 10px; border-left: 1px solid rgba(255, 255, 255, 0.1);">
+        <h3 style="color: #00f2ff; margin-bottom: 15px; font-size: 1.2rem; letter-spacing: 1px;">VISION</h3>
+        <p style="color: #94a3b8; font-size: 0.95rem; line-height: 1.6; margin: 0;">To be a leading company in digital mapping and urban analytics, creating smarter cities.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align: center;">
+    <button id="learnMoreBtn" style="padding: 12px 30px; background: transparent; border: 1px solid #00f2ff; color: #00f2ff; cursor: pointer; font-weight: bold; border-radius: 4px; transition: 0.3s; letter-spacing: 2px; font-family: monospace;">
+      SYSTEM_EXPAND [+]
+    </button>
+  </div>
+
+  <div id="moreInfo" style="display:none; margin-top:50px; opacity: 0; transition: opacity 0.5s ease;">
+    
+    <div style="display:flex; gap:40px; flex-wrap:wrap; align-items:flex-start; margin-bottom: 60px;">
+      
+      <div style="flex:1; min-width:320px;">
+        <h3 style="margin-bottom:20px; color: #00f2ff; font-family: monospace;">[01] STRUCTURE_&_HISTORY</h3>
+        <img src="images/org-chart.png" style="width:100%; border-radius:12px; border: 1px solid #333; margin-bottom:30px;">
+        
+        <div style="background: rgba(255, 255, 255, 0.02); padding: 25px; border-radius: 12px; border: 1px solid #333; margin-bottom: 20px;">
+          <h4 style="color: #00f2ff; margin-top: 0;">📜 Our Evolution</h4>
+          <p style="font-size: 0.9rem; line-height: 1.7; color: #94a3b8;">
+            From Agujo to the digital frontier, we've mastered <strong>ArcGIS Pro</strong> to create "Digital Twins"—virtual environments that mirror the real-world pulse of our cities.
+          </p>
+        </div>
+
+        <div style="background: rgba(0, 242, 255, 0.05); padding: 25px; border-radius: 12px; border-left: 5px solid #00f2ff; border-top: 1px solid rgba(255,255,255,0.05);">
+          <h3 style="margin-top: 0; font-size: 1.1rem; color: #fff;">🔍 What Makes Us Different</h3>
+          <p style="font-size: 0.85rem; line-height: 1.6; color: #94a3b8; margin: 0;">
+            Unlike traditional data companies, we blend technology, creativity, and practicality. Whether mapping city blocks or modeling flow, our focus is always on delivering results that are useful and tailored.
+          </p>
+        </div>
+      </div>
+
+      <div style="flex:1; min-width:320px;">
+        <h3 style="margin-bottom:20px; color: #00f2ff; font-family: monospace;">[02] METRICS_&_STRATEGY</h3>
+        
+        <div style="display: flex; gap: 10px; margin-bottom: 30px; background: rgba(0, 242, 255, 0.02); padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #333;">
+          <div style="flex: 1;"><div style="font-size: 1.8rem; font-weight: bold; color: #00f2ff;"><span class="stat-number" data-target="98">0</span>%</div><div style="font-size: 0.7rem; color: #94a3b8;">ACCURACY</div></div>
+          <div style="flex: 1;"><div style="font-size: 1.8rem; font-weight: bold; color: #00f2ff;"><span class="stat-number" data-target="20">0</span>+</div><div style="font-size: 0.7rem; color: #94a3b8;">PROJECTS</div></div>
+          <div style="flex: 1;"><div style="font-size: 1.8rem; font-weight: bold; color: #00f2ff;"><span class="stat-number" data-target="100">0</span>%</div><div style="font-size: 0.7rem; color: #94a3b8;">RELIABILITY</div></div>
+        </div>
+
+        <div style="background: rgba(0, 242, 255, 0.03); border: 1px solid rgba(0, 242, 255, 0.2); padding: 25px; border-radius: 12px; margin-bottom: 25px; border-left: 5px solid #00f2ff;">
+          <h3 style="margin-bottom:15px; color: #fff; font-size: 1.1rem; text-transform: uppercase;">Growth and Expansion Strategy</h3>
+          <p style="font-size: 0.9rem; line-height: 1.7; color: #94a3b8; margin: 0;">
+            <strong>S and M Data Analysis Services</strong> is strategically positioned to grow within the rapidly expanding geospatial and smart infrastructure market through the development of digital twin walkways using ArcGIS Pro. As cities, campuses, industrial zones, and transportation authorities increasingly adopt data-driven planning and asset management, demand for accurate, real-time digital representations of physical environments continues to rise.
+          </p>
+        </div>
+
+        <h3 style="color: #00f2ff; font-size: 1.1rem; margin-bottom: 15px; text-transform: uppercase;"> Growth in Action</h3>
+        <img src="images/company-work.jpg" style="width:100%; border-radius:12px; margin-bottom:25px; border: 1px solid #333;">
+
+        <div style="background: rgba(15, 23, 42, 0.9); padding: 20px; border-radius: 12px; border: 1px solid #333;">
+          <h4 style="text-align: center; margin-top: 0; color: #00f2ff; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 15px;">📊 Benefit Comparison</h4>
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; color: #94a3b8;">
+            <tr style="border-bottom: 2px solid #00f2ff; color: #00f2ff;"><th style="padding: 10px; text-align: left;">Traditional Data</th><th style="padding: 10px; text-align: left;">S and M Services</th></tr>
+            <tr style="border-bottom: 1px solid #333;"><td style="padding: 10px;">Repetitive tasks</td><td style="padding: 10px; font-weight: bold; color: #fff;">3D Problem Solving</td></tr>
+            <tr style="border-bottom: 1px solid #333;"><td style="padding: 10px;">Static spreadsheets</td><td style="padding: 10px; font-weight: bold; color: #fff;">Interactive Twins</td></tr>
+            <tr style="border-bottom: 1px solid #333;"><td style="padding: 10px;">Limited local impact</td><td style="padding: 10px; font-weight: bold; color: #fff;">Building Cebu's Future</td></tr>
+            <tr><td style="padding: 10px;">Basic flat mapping</td><td style="padding: 10px; font-weight: bold; color: #fff;">VR Analytics</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 40px; text-align: center;">
+      <h3 style="color: #00f2ff; margin-bottom: 30px; letter-spacing: 4px; font-family: monospace;">[03] COMPANY_ADVENTURES</h3>
+      <div style="overflow: hidden; width: 100%; background: rgba(255, 255, 255, 0.02); padding: 20px 0; border-radius: 12px;">
+        <div class="slider-track" style="display: flex; gap: 20px; width: max-content; animation: scrollGallery 25s linear infinite;">
+          <img src="images/adventure1.jpg" style="width: 280px; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #333;">
+          <img src="images/adventure2.jpg" style="width: 280px; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #333;">
+          <img src="images/adventure3.jpg" style="width: 280px; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #333;">
+          <img src="images/adventure4.jpg" style="width: 280px; height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid #333;">
+          <img src="images/adventure1.jpg" style="width: 280px; height: 180px; object-fit: cover; border-radius: 8px;">
+          <img src="images/adventure2.jpg" style="width: 280px; height: 180px; object-fit: cover; border-radius: 8px;">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes scrollGallery { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .slider-track:hover { animation-play-state: paused; }
+</style>
+
+<script>
+  const learnMoreBtn = document.getElementById('learnMoreBtn');
+  const moreInfo = document.getElementById('moreInfo');
+
+  learnMoreBtn.addEventListener('click', () => {
+    if (moreInfo.style.display === 'none' || moreInfo.style.display === '') {
+      moreInfo.style.display = 'block';
+      setTimeout(() => {
+        moreInfo.style.opacity = '1';
+        document.querySelectorAll('.stat-number').forEach(num => {
+          const target = +num.getAttribute('data-target');
+          let current = 0;
+          const update = () => {
+            if (current < target) {
+              current += target/50;
+              num.innerText = Math.ceil(current);
+              requestAnimationFrame(update);
+            } else { num.innerText = target; }
+          };
+          update();
+        });
+      }, 50);
+      learnMoreBtn.textContent = 'SYSTEM_MINIMIZE [-]';
+    } else {
+      moreInfo.style.opacity = '0';
+      setTimeout(() => { moreInfo.style.display = 'none'; }, 500);
+      learnMoreBtn.textContent = 'SYSTEM_EXPAND [+]';
+    }
+  });
+</script>
+
+<section id="featured-projects" style="padding: 80px 20px; max-width: 1200px; margin: 0 auto; background: #02010a;">
+    
+    <div style="text-align: center; margin-bottom: 50px;">
+        <h2 style="color: #00f2ff; font-family: 'Space Mono', monospace; letter-spacing: 5px; font-size: 2rem; text-transform: uppercase;">
+            Featured Projects
+        </h2>
+        <div style="height: 2px; width: 80px; background: #00f2ff; margin: 20px auto; box-shadow: 0 0 10px #00f2ff;"></div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px;">
+        
+        <div class="project-card">
+            <div class="project-img-frame">
+                <img src="images/digital-twin.jpg" alt="Digital Twin Mapping">
+            </div>
+            <div class="project-info">
+                <h3>Regional Digital Twin</h3>
+                <p>Advanced spatial reconstruction and land-use classification using ArcGIS Pro data.</p>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div class="project-img-frame">
+                <img src="images/pedestrian-analysis.jpg" alt="Pedestrian Walkway Analysis">
+            </div>
+            <div class="project-info">
+                <h3>Pedestrian Network Analysis</h3>
+                <p>Nodal pathfinding simulations for walkway connectivity and urban accessibility.</p>
+            </div>
+        </div>
+
+    </div>
+</section>
+<!-- SERVICES SECTION -->
+
+<section id="services" style="position: relative; z-index: 10; padding: 80px 0; background: #020617; color: #ffffff; font-family: 'Segoe UI', Roboto, sans-serif; overflow: visible;">
+  <canvas id="servicesParticles" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;"></canvas>
+  <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px; position: relative;">
+    
+    <div style="text-align: center; margin-bottom: 60px;">
+      <h2 style="font-size: 3rem; font-weight: 900; text-transform: uppercase; letter-spacing: 5px; color: #fff; margin-bottom: 15px;">Our Services</h2>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
+          <div style="height: 2px; width: 60px; background: linear-gradient(to right, transparent, #3b82f6);"></div>
+          <div style="width: 12px; height: 12px; background: #3b82f6; transform: rotate(45deg); box-shadow: 0 0 10px #3b82f6;"></div>
+          <div style="height: 2px; width: 60px; background: linear-gradient(to left, transparent, #3b82f6);"></div>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 80px; margin-bottom: 80px;">
+      <div style="text-align: center;">
+        <div style="font-size: 5rem; font-weight: 900; color: #fff; line-height: 1; text-shadow: 0 0 20px rgba(59, 130, 246, 0.8);">
+            <span class="service-stat" data-target="150">0</span><span style="font-size: 2rem; color: #3b82f6;">+</span>
+        </div>
+        <p style="color: #94a3b8; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-top: 10px; font-size: 0.8rem;">Data Points Analyzed</p>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 5rem; font-weight: 900; color: #fff; line-height: 1; text-shadow: 0 0 20px rgba(59, 130, 246, 0.8);">
+            <span class="service-stat" data-target="25">0</span><span style="font-size: 2rem; color: #3b82f6;">+</span>
+        </div>
+        <p style="color: #94a3b8; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-top: 10px; font-size: 0.8rem;">Global Projects</p>
+      </div>
+    </div>
+
+   <div class="services-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;">
+      
+      <div class="hud-card">
+        <div class="scan-line"></div>
+        <div class="hud-inner">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <span style="color: #3b82f6; font-family: monospace; font-weight: bold;">[01] SYSTEM_V01</span>
+            <span style="background: rgba(59, 130, 246, 0.2); color: #3b82f6; font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; border: 1px solid #3b82f6;">ACTIVE</span>
+          </div>
+          <h3 style="color: #fff; font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; margin-bottom: 15px;">DIGITAL TWIN</h3>
+          <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.6;">Real-time urban simulation. We bridge the gap between physical infrastructure and digital intelligence for smarter planning.</p>
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <div class="scan-line"></div>
+        <div class="hud-inner">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <span style="color: #3b82f6; font-family: monospace; font-weight: bold;">[02] FLOW_ANALYSIS</span>
+            <span style="background: rgba(59, 130, 246, 0.2); color: #3b82f6; font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; border: 1px solid #3b82f6;">READY</span>
+          </div>
+          <h3 style="color: #fff; font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; margin-bottom: 15px;">WALKWAY ANALYSIS</h3>
+          <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.6;">Advanced pedestrian modeling. Optimizing accessibility and safety using high-fidelity movement simulations.</p>
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <div class="scan-line"></div>
+        <div class="hud-inner">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <span style="color: #3b82f6; font-family: monospace; font-weight: bold;">[03] VISUAL_X</span>
+            <span style="background: rgba(59, 130, 246, 0.2); color: #3b82f6; font-size: 0.6rem; padding: 2px 8px; border-radius: 10px; border: 1px solid #3b82f6;">LIVE</span>
+          </div>
+          <h3 style="color: #fff; font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; margin-bottom: 15px;">3D MODELING</h3>
+          <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.6;">Immersive infrastructure visualization. High-precision modeling for project monitoring and asset management.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 100px;">
+      <div style="text-align: center; margin-bottom: 50px;">
+        <h2 style="font-size: 2rem; font-weight: 900; text-transform: uppercase; letter-spacing: 5px; color: #fff; margin-bottom: 10px;">User Feedback</h2>
+        <div style="font-family: monospace; color: #3b82f6; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 10px;">
+          <span style="display: inline-block; width: 8px; height: 8px; background: #3b82f6; border-radius: 50%; box-shadow: 0 0 8px #3b82f6; animation: pulse 1.5s infinite;"></span>
+          ANONYMOUS_DATA_STREAM_ACTIVE
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+        <div class="hud-card" style="border-top: 2px solid #3b82f6;">
+          <div class="hud-inner">
+            <div style="font-family: monospace; color: #3b82f6; font-size: 0.7rem; margin-bottom: 15px; letter-spacing: 1px;">ID: [SRCE_NODE_01]</div>
+            <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.6; font-style: italic; margin-bottom: 20px;">"The 3D modeling precision exceeded our requirements. It allowed for seamless project monitoring across multiple departments."</p>
+            <div style="font-family: monospace; color: #fff; font-size: 0.75rem; border-top: 1px solid rgba(59, 130, 246, 0.1); padding-top: 10px;">STATUS: VERIFIED_USER</div>
+          </div>
+        </div>
+        <div class="hud-card" style="border-top: 2px solid #3b82f6;">
+          <div class="hud-inner">
+            <div style="font-family: monospace; color: #3b82f6; font-size: 0.7rem; margin-bottom: 15px; letter-spacing: 1px;">ID: [ARCH_INTEL_88]</div>
+            <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.6; font-style: italic; margin-bottom: 20px;">"Simulation results provided the exact data points needed to optimize pedestrian flow in the downtown district."</p>
+            <div style="font-family: monospace; color: #fff; font-size: 0.75rem; border-top: 1px solid rgba(59, 130, 246, 0.1); padding-top: 10px;">STATUS: VERIFIED_USER</div>
+          </div>
+        </div>
+        <div class="hud-card" style="border-top: 2px solid #3b82f6;">
+          <div class="hud-inner">
+            <div style="font-family: monospace; color: #3b82f6; font-size: 0.7rem; margin-bottom: 15px; letter-spacing: 1px;">ID: [GOV_DATA_NODE]</div>
+            <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.6; font-style: italic; margin-bottom: 20px;">"The Digital Twin bridge is a game changer for urban planning. We can now test variables before breaking ground."</p>
+            <div style="font-family: monospace; color: #fff; font-size: 0.75rem; border-top: 1px solid rgba(59, 130, 246, 0.1); padding-top: 10px;">STATUS: VERIFIED_USER</div>
+          </div>
+        </div>
+        <div class="hud-card" style="border-top: 2px solid #3b82f6;">
+          <div class="hud-inner">
+            <div style="font-family: monospace; color: #3b82f6; font-size: 0.7rem; margin-bottom: 15px; letter-spacing: 1px;">ID: [CONSULT_X_09]</div>
+            <p style="color: #94a3b8; font-size: 0.85rem; line-height: 1.6; font-style: italic; margin-bottom: 20px;">"Implementation of the urban simulations saved us months of manual auditing and potential logistical errors."</p>
+            <div style="font-family: monospace; color: #fff; font-size: 0.75rem; border-top: 1px solid rgba(59, 130, 246, 0.1); padding-top: 10px;">STATUS: VERIFIED_USER</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Tablet/Mobile logic: Stack cards vertically */
+  @media (max-width: 900px) {
+    .services-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+
+  .hud-card {
+    position: relative;
+    background: rgba(15, 23, 42, 0.8); 
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hud-card:hover {
+    background: rgba(30, 41, 59, 0.9) !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+    transform: translateY(-5px);
+  }
+
+  .scan-line {
+    position: absolute;
+    top: -100%; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(to bottom, transparent, rgba(59, 130, 246, 0.1), transparent);
+    animation: scan 4s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes scan {
+    0% { top: -100%; }
+    100% { top: 100%; }
+  }
+
+  @keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .hud-card::before, .hud-card::after {
+    content: '';
+    position: absolute;
+    width: 12px; height: 12px;
+    border: 2px solid #3b82f6;
+  }
+  .hud-card::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+  .hud-card::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+  .hud-inner { padding: 30px; position: relative; z-index: 2; height: 100%; }
+</style>
+<script>
+  function toggleServiceCard(selectedCard) {
+    const desc = selectedCard.querySelector('.hud-desc');
+    const icon = selectedCard.querySelector('.plus-icon');
+    
+    if (desc.style.maxHeight === '0px' || desc.style.maxHeight === '') {
+      desc.style.maxHeight = '500px';
+      desc.style.opacity = '1';
+      icon.style.transform = 'rotate(45deg)';
+      icon.style.color = '#fff';
+    } else {
+      desc.style.maxHeight = '0px';
+      desc.style.opacity = '0';
+      icon.style.transform = 'rotate(0deg)';
+      icon.style.color = '#3b82f6';
+    }
+  }
+
+  // Count-up Logic
+  const stats = document.querySelectorAll('.service-stat');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const stat = entry.target;
+        const target = +stat.getAttribute('data-target');
+        let current = 0;
+        const increment = target / 60;
+        const update = () => {
+          if (current < target) {
+            current += increment;
+            stat.innerText = Math.ceil(current);
+            requestAnimationFrame(update);
+          } else { stat.innerText = target; }
+        };
+        update();
+        observer.unobserve(stat);
+      }
+    });
+  }, { threshold: 1 });
+  stats.forEach(s => observer.observe(s));
+</script>>
+<section id="education-section" style="padding: 60px 0; background: #020617; text-align: center; font-family: 'Segoe UI', Arial, sans-serif;">
+  
+  <div id="edu-trigger-container" style="padding: 40px 0;">
+    <button onclick="toggleEducation()" id="eduBtn" style="padding: 22px 60px; background: transparent; color: #3b82f6; border: 2px solid #3b82f6; border-radius: 100px; font-weight: 800; font-size: 1.3rem; cursor: pointer; transition: 0.4s; box-shadow: 0 0 25px rgba(59, 130, 246, 0.1); letter-spacing: 1px;">
+        OPEN EDUCATION HUB 📥
+    </button>
+  </div>
+
+  <div id="edu-content" style="display: none; opacity: 0; transition: opacity 0.6s ease-in-out;">
+    
+    <div style="max-width: 1400px; margin: 0 auto; padding: 0 20px; text-align: left; position: relative;">
+      
+      <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.05); margin-bottom: 60px; border-radius: 10px; overflow: hidden;">
+        <div id="edu-progress" style="width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #ef4444); box-shadow: 0 0 15px #3b82f6;"></div>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 50px;">
+        <h2 style="font-size: clamp(2.2rem, 5vw, 3rem); color: #fff; font-weight: 800; margin-bottom: 10px;">Spatial Data Analyst Portal</h2>
+        <p style="color: #94a3b8; font-size: 1.1rem; max-width: 800px; margin: 0 auto;">
+          Digital Twin Framework: Turning raw geographic data into spatially-aware infrastructure.
+        </p>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; padding: 40px; margin-bottom: 40px; text-align: center;">
+          <h3 style="color: #fff; margin-bottom: 30px; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px;">The Digital Twin Workflow</h3>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px; color: #fff;">
+              <div style="padding: 20px; background: #1e293b; border-radius: 15px; width: 200px;">
+                  <span style="font-size: 1.5rem;">📊</span><br><strong>EXCEL</strong><br><small style="color:#94a3b8;">Primary Attributes</small>
+              </div>
+              <span style="color:#3b82f6; font-size: 1.5rem;">➔</span>
+              <div style="padding: 20px; background: #1e293b; border-radius: 15px; width: 200px;">
+                  <span style="font-size: 1.5rem;">⚙️</span><br><strong>ARCGIS PRO</strong><br><small style="color:#94a3b8;">Spatial Alignment</small>
+              </div>
+              <span style="color:#3b82f6; font-size: 1.5rem;">➔</span>
+              <div style="padding: 20px; background: #3b82f6; border-radius: 15px; width: 200px;">
+                  <span style="font-size: 1.5rem;">🌐</span><br><strong>DIGITAL TWIN</strong><br><small style="color:#fff;">Spatially-Aware</small>
+              </div>
+          </div>
+      </div>
+
+      <div style="margin-bottom: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+         <div class="check-box">
+            <h4 style="color: #3b82f6; margin: 0 0 10px 0;">✅ Step 1: Data Prep</h4>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">Organize Facility_U codes and standard addresses in Excel for primary sourcing.</p>
+         </div>
+         <div class="check-box">
+            <h4 style="color: #10b981; margin: 0 0 10px 0;">🌍 Step 2: Translation</h4>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">Use Papago/Sky Map for precise localized naming and satellite positioning.</p>
+         </div>
+         <div class="check-box">
+            <h4 style="color: #f59e0b; margin: 0 0 10px 0;">💻 Step 3: Deployment</h4>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin: 0;">Place Facility points at exact center. Apply Blue/Red/Yellow symbology protocol.</p>
+         </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px;">
+        <div class="edu-column">
+          <h3 style="color: #3b82f6; margin-bottom: 20px;">🚀 Workspace Setup</h3>
+          <div style="display: grid; gap: 10px;">
+            <a href="https://youtu.be/cYUMRyklASM" target="_blank" class="edu-link"><span class="badge" style="background:#3b82f6;">CORE</span> Create a Project</a>
+            <a href="https://youtu.be/-bpxTpGQcSg" target="_blank" class="edu-link">How to Create My File</a>
+            <a href="https://youtu.be/dsmK10KYlJw" target="_blank" class="edu-link">Install ArcGIS Server 10.5</a>
+            <a href="https://youtu.be/UnXkv5JPi7k" target="_blank" class="edu-link">Draw Same Line Spacing</a>
+            <a href="https://youtu.be/brIgGicGU-8" target="_blank" class="edu-link">Edit in Pro & ArcMap</a>
+          </div>
+        </div>
+        <div class="edu-column">
+          <h3 style="color: #10b981; margin-bottom: 20px;">⚙️ Data Logic</h3>
+          <div style="display: grid; gap: 10px;">
+            <a href="https://youtu.be/dTplsOXRCs4" target="_blank" class="edu-link"><span class="badge" style="background:#10b981;">CORE</span> Add XY from Excel</a>
+            <a href="https://youtu.be/R0i_5hQQxBE" target="_blank" class="edu-link">Create Lat/Long Coordinates</a>
+            <a href="https://youtu.be/EhE55ZtrJlk" target="_blank" class="edu-link">Calculating Geometry</a>
+            <a href="https://youtu.be/12nGxHxIK94" target="_blank" class="edu-link">Join Tables & Attributes</a>
+            <a href="https://youtu.be/jm2k6rz9-i8" target="_blank" class="edu-link">Using the Append Tool</a>
+          </div>
+        </div>
+        <div class="edu-column">
+          <h3 style="color: #f59e0b; margin-bottom: 20px;">🎨 Asset Protocol</h3>
+          <div style="display: grid; gap: 10px;">
+            <a href="https://youtu.be/7EpK-c6dJCg" target="_blank" class="edu-link" style="border-left-color:#3b82f6;"><span class="badge" style="background:#f59e0b;">STD</span> Blue: Facility/Waterway</a>
+            <a href="https://youtu.be/5vZabkJ_2Hk" target="_blank" class="edu-link" style="border-left-color:#ef4444;"><span class="badge" style="background:#f59e0b;">STD</span> Red: Drainage/Convergence</a>
+            <a href="https://youtu.be/Jruzq9LBM68" target="_blank" class="edu-link" style="border-left-color:#eab308;"><span class="badge" style="background:#f59e0b;">STD</span> Yellow: Beneficiary</a>
+            <a href="https://youtu.be/yUlFkAnLUpo" target="_blank" class="edu-link">Map Layout Design</a>
+            <a href="https://youtu.be/LNOlSZR_oBM" target="_blank" class="edu-link">JPEG Export Strategy</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 40px; padding: 25px; background: rgba(255,255,255,0.02); border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
+          <h4 style="color: #94a3b8; margin-bottom: 15px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Standard Facility Assets:</h4>
+          <div style="display: flex; gap: 20px; color: #fff; font-size: 0.9rem; flex-wrap: wrap;">
+              <span>💧 Reservoir</span>
+              <span>🔋 Pumping Station</span>
+              <span>🌉 Weir</span>
+              <span>🕳️ Collecting Well</span>
+          </div>
+      </div>
+
+      <div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+          <a href="Digital Twin (1).pptx" class="v-card" style="text-decoration: none; background: #1e293b; border: 1px solid #f59e0b; padding: 20px; border-radius: 15px; display: flex; align-items: center; gap: 15px;">
+              <span style="font-size: 1.5rem;">📊</span>
+              <div><h4 style="color:#fff; margin:0;">Digital Twin Strategy</h4><p style="color:#94a3b8; font-size:0.75rem; margin:0;">PPTX File</p></div>
+          </a>
+          <a href="Manual-for-ArcGIS_Pro_v2.8.pdf" class="v-card" style="text-decoration: none; background: #1e293b; border: 1px solid #3b82f6; padding: 20px; border-radius: 15px; display: flex; align-items: center; gap: 15px;">
+              <span style="font-size: 1.5rem;">📄</span>
+              <div><h4 style="color:#fff; margin:0;">ArcGIS Pro Manual</h4><p style="color:#94a3b8; font-size:0.75rem; margin:0;">PDF Guide</p></div>
+          </a>
+      </div>
+
+      <div style="text-align: center; margin-top: 40px;">
+          <button onclick="toggleEducation()" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; text-decoration: underline; font-size: 0.9rem;">Minimize Academy Portal</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #eduBtn:hover { background: #3b82f6; color: #fff; box-shadow: 0 0 40px rgba(59, 130, 246, 0.4); transform: scale(1.03); }
+  .edu-column { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 25px; padding: 25px; }
+  .edu-link { display: block; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 10px; color: #cbd5e1; text-decoration: none; border-left: 4px solid transparent; transition: 0.3s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative;}
+  .edu-link:hover { background: rgba(255,255,255,0.08); color: #fff; border-left-color: #ffffff !important; transform: translateX(8px); }
+  .badge { font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-right: 8px; vertical-align: middle; }
+  .check-box { background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.2); padding: 25px; border-radius: 20px; }
+  .v-card { transition: 0.3s; }
+  .v-card:hover { transform: translateY(-5px); border-color: #fff !important; background: #2563eb !important;}
+</style>
+
+<script>
+  function toggleEducation() {
+    const content = document.getElementById('edu-content');
+    const btn = document.getElementById('eduBtn');
+    const section = document.getElementById('education-section');
+    
+    if (content.style.display === "none") {
+      content.style.display = "block";
+      setTimeout(() => { 
+        content.style.opacity = "1";
+        window.scrollTo({ top: section.offsetTop - 20, behavior: 'smooth' });
+      }, 50);
+      btn.innerText = "CLOSE EDUCATION HUB ×";
+      btn.style.borderColor = "#ef4444";
+      btn.style.color = "#ef4444";
+    } else {
+      content.style.opacity = "0";
+      setTimeout(() => { content.style.display = "none"; }, 500);
+      btn.innerText = "OPEN EDUCATION HUB 📥";
+      btn.style.borderColor = "#3b82f6";
+      btn.style.color = "#3b82f6";
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    const section = document.getElementById('education-section');
+    const bar = document.getElementById('edu-progress');
+    const content = document.getElementById('edu-content');
+    if (content.style.display !== "none") {
+      const scrollPos = window.scrollY + (window.innerHeight / 2);
+      if (scrollPos > section.offsetTop && scrollPos < (section.offsetTop + section.offsetHeight)) {
+          const progress = ((scrollPos - section.offsetTop) / section.offsetHeight) * 100;
+          bar.style.width = Math.min(progress, 100) + '%';
+      }
+    }
+  });
+</script>
+<style>
+  .edu-hover-card:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    transform: translateX(15px);
+    border-color: #3b82f6 !important;
+  }
+  .edu-hover-card:hover div:last-child {
+    background: #3b82f6;
+    color: white;
+  }
+  
+  @media (max-width: 992px) {
+    #education div[style*="grid-template-columns: 1fr 1.5fr"] {
+      grid-template-columns: 1fr !important;
+    }
+  }
+/* 1. DARK THEME OVERRIDE */
+#about {
+    background-color: #02010a !important; /* Dark background */
+    color: #ffffff !important;           /* White text */
+    position: relative !important;
+    z-index: 10 !important;             /* Pulls it above background animations */
+}
+
+/* 2. MATCHING COLORS TO YOUR CYAN THEME */
+#about h2, #about h3, #about strong, .stat-number {
+    color: #00f2ff !important; /* Cyan headers and numbers */
+}
+
+#about p, #about li, #about td {
+    color: #b0a9c7 !important; /* Soft gray for readability */
+}
+
+/* Style the cards to look like the rest of your site */
+.hover-card {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(0, 242, 255, 0.2) !important;
+    color: white !important;
+}
+
+/* 3. BUTTON THEME (Matching your cyan glow) */
+#learnMoreBtn, #adventureBtn {
+    background: transparent !important;
+    border: 1px solid #00f2ff !important;
+    color: #00f2ff !important;
+    box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+    font-family: inherit;
+    font-weight: bold;
+    text-transform: uppercase;
+    position: relative !important;
+    z-index: 20 !important; /* Ensures mouse can click them */
+    pointer-events: auto !important;
+}
+
+#learnMoreBtn:hover, #adventureBtn:hover {
+    background: #00f2ff !important;
+    color: #000 !important;
+    box-shadow: 0 0 20px #00f2ff;
+}
+
+/* 4. CLICK-THROUGH FIX */
+/* If your hero animation is "blocking" the clicks, this tells the browser 
+   to let clicks pass through the animation to reach your buttons. */
+canvas, #hero-overlay, .chaos-cluster {
+    pointer-events: none !important;
+}
+
+/* 5. TABLE & GALLERY TWEAKS */
+#about table {
+    border: 1px solid rgba(0, 242, 255, 0.2) !important;
+}
+#about tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+#adventureGallery {
+    background: rgba(0, 0, 0, 0.5) !important;
+    border: 1px solid rgba(0, 242, 255, 0.1);
+}
+/* Apply the Dark Theme to the whole About Section */
+#about {
+    background-color: #02010a !important; 
+    color: #ffffff !important;
+}
+
+/* Update all Headers and Bold text to Cyan */
+#about h2, #about h3, #about strong, .stat-number {
+    color: #00f2ff !important;
+}
+
+/* Update standard text to a clean, readable Gray */
+#about p, #about li, #about td {
+    color: #b0a9c7 !important;
+}
+
+/* Update the "Hover Cards" to have a dark glass look */
+.hover-card {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(0, 242, 255, 0.15) !important;
+    color: #ffffff !important;
+}
+
+/* Style your buttons to match the Cyan glow */
+#learnMoreBtn, #adventureBtn {
+    background: transparent !important;
+    border: 1px solid #00f2ff !important;
+    color: #00f2ff !important;
+    box-shadow: 0 0 10px rgba(0, 242, 255, 0.1);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#learnMoreBtn:hover, #adventureBtn:hover {
+    background: #00f2ff !important;
+    color: #000 !important;
+    box-shadow: 0 0 20px #00f2ff;
+}
+
+/* Style the Adventure Gallery background */
+#adventureGallery {
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid rgba(0, 242, 255, 0.1);
+}
+
+/* Style the comparison table */
+#about table {
+    border: 1px solid rgba(0, 242, 255, 0.2);
+}
+#about tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+/* 1. Remove browser defaults that cause the white side bars */
+html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    overflow-x: hidden; /* Prevents accidental horizontal scrolling */
+    background-color: #02010a; /* Matches your contact section exactly */
+}
+
+/* 2. Force the About and Contact sections to stretch full-screen */
+#about, .section, #contact, footer {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box;
+}
+
+/* 3. Keep your CONTENT centered while the BACKGROUND stays full-screen */
+/* Replace '.about-container' with whatever class holds your text/cards */
+.about-container, .contact-container, .navbar-content {
+    max-width: 1200px; /* Adjust this to your preferred content width */
+    margin: 0 auto !important; /* This centers the text while background stays black */
+    padding: 0 20px; /* Gives a little breathing room on mobile */
+}
+/* Ensure all text inside the hidden section is light and readable */
+#moreInfo {
+    color: #ffffff !important; /* Forces general text to white */
+}
+
+#moreInfo h3, #moreInfo h4 {
+    color: #00f2ff !important; /* Makes headers bright Cyan */
+}
+
+/* Fix the specific "Our Story" and "Benefit Comparison" cards */
+#moreInfo .hover-card {
+    background: rgba(255, 255, 255, 0.05) !important; /* Dark transparent glass look */
+    border: 1px solid rgba(0, 242, 255, 0.2) !important;
+}
+
+#moreInfo .hover-card p, 
+#moreInfo .hover-card li, 
+#moreInfo .hover-card td {
+    color: #e0e0e0 !important; /* Soft white/light gray for paragraphs */
+}
+
+/* Fix the Table readability */
+#moreInfo table th {
+    color: #00f2ff !important;
+    border-bottom: 2px solid #00f2ff !important;
+}
+
+#moreInfo table td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Make sure the stats (98%, 20+, 100%) are bright */
+.stat-number {
+    color: #00f2ff !important;
+    text-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+}
+/* 1. Center the About Section Content */
+#about {
+    display: flex;
+    flex-direction: column;
+    align-items: center;    /* Horizontal centering */
+    text-align: center;     /* Centers the text lines */
+    padding: 80px 20px;
+    background-color: #02010a; /* Ensure the full-screen dark color */
+}
+
+/* 2. Limit the width so the text doesn't stretch too far on big screens */
+#about p {
+    max-width: 800px;       /* Keeps text in a readable 'block' */
+    margin: 0 auto 20px auto; /* Centers the block and adds bottom spacing */
+    line-height: 1.8;
+    color: #b0a9c7 !important; /* The readable gray we discussed */
+}
+
+/* 3. Center the Learn More Button */
+#learnMoreBtn {
+    margin: 20px auto !important;
+    display: inline-block;
+}
+
+/* 4. Ensure the Hidden Content is also centered when it opens */
+#moreInfo {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+/* Center the flex-box categories inside moreInfo */
+#moreInfo > div[style*="display:flex"] {
+    justify-content: center;
+}
+
+<style>
+/* Background gradient */
+.services-bg {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(74,163,255,0.1), transparent 70%);
+  animation: rotateBg 25s linear infinite;
+  z-index: 0;
+}
+@keyframes rotateBg {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Circular Stats */
+.stat-circle { width: 120px; height: 120px; position: relative; }
+.circular-chart { display: block; max-width: 100%; max-height: 100%; transform: rotate(-90deg); }
+.circle-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 3.8; }
+.circle { fill: none; stroke: var(--secondary); stroke-width: 3.8; stroke-linecap: round; }
+.percentage { fill: #fff; font-size: 0.6em; text-anchor: middle; dominant-baseline: middle; transform: rotate(90deg); }
+
+/* Cards */
+#services .card {
+  background: rgba(30,30,30,0.85);
+  border-radius: 16px;
+  padding: 30px;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  transition: all 0.5s ease;
+  position: relative;
+  overflow: hidden;
+}
+#services .card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  border-color: var(--secondary);
+}
+#services .icon svg { transition: transform 0.5s ease; vertical-align: middle; }
+#services .card:hover .icon svg { transform: translateY(-5px) scale(1.2); }
+
+/* Toggle List */
+#services ul {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+  transition: all 0.5s ease;
+  border-top: 0 solid #555;
+}
+#services .card.open ul {
+  max-height: 300px;
+  opacity: 1;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #555;
+}
+#services ul li {
+  padding: 10px 0;
+  font-size: 0.95rem;
+  color: #ccc;
+  position: relative;
+  padding-left: 25px;
+}
+#services ul li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--secondary);
+  font-weight: bold;
+}
+
+/* CTA Button */
+.cta-btn {
+  display: inline-block;
+  padding: 15px 30px;
+  background: linear-gradient(135deg, #4AA3FF, #FF8C00);
+  color: #fff;
+  border-radius: 50px;
+  font-weight: bold;
+  transition: all 0.4s ease;
+  text-decoration: none;
+}
+.cta-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 20px rgba(255,140,0,0.4);
+}
+
+/* Fade-in animations */
+.fade-in { opacity:0; }
+</style>
+
+<script>
+// Toggle Service Cards
+function toggleService(id) {
+  const list = document.getElementById(id);
+  if (!list) return;
+  const card = list.parentElement;
+  card.classList.toggle('open');
+
+  if(card.classList.contains('open')) {
+    gsap.fromTo(list.children, {y:20, opacity:0}, {y:0, opacity:1, stagger:0.1, duration:0.5, ease:"power2.out"});
+  }
+}
+
+// Mouse for particles
+const mouse = { x:null, y:null, radius:100 };
+window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+
+// GSAP Fade-in + Circular Stats
+document.addEventListener('DOMContentLoaded', () => {
+  gsap.utils.toArray('.fade-in').forEach(el => {
+    gsap.from(el, {
+      opacity:0, y:50, duration:1,
+      scrollTrigger: {
+        trigger: el,
+        start: "top 85%",
+        onEnter: () => {
+          // Animate circular stats
+          const circles = el.querySelectorAll('.circle');
+          circles.forEach(circle => {
+            const text = circle.parentElement.querySelector('.percentage');
+            let target = circle.parentElement.querySelector('p').innerText.includes('Data') ? 150 : 25;
+            gsap.to(circle, { strokeDasharray: `${target},100`, duration:2, ease:"power2.out" });
+            gsap.to(text, { innerText: target, duration:2, snap:{innerText:1}, ease:"power2.out" });
+          });
+        }
+      }
+    });
+  });
+});
+
+// Particle Animation
+const canvas = document.getElementById('servicesParticles');
+const ctx = canvas.getContext('2d');
+let particlesArray = [];
+
+function resizeCanvas() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class Particle {
+  constructor(){
+    this.x = Math.random()*canvas.width;
+    this.y = Math.random()*canvas.height;
+    this.size = Math.random()*3+1;
+    this.speedX = (Math.random()-0.5)*0.5;
+    this.speedY = (Math.random()-0.5)*0.5;
+    this.opacity = Math.random()*0.5+0.1;
+  }
+  update(){
+    this.x += this.speedX; this.y += this.speedY;
+
+    if(this.x > canvas.width) this.x = 0;
+    if(this.x < 0) this.x = canvas.width;
+    if(this.y > canvas.height) this.y = 0;
+    if(this.y < 0) this.y = canvas.height;
+
+    // Mouse repulsion
+    if(mouse.x && mouse.y){
+      let dx = this.x - mouse.x;
+      let dy = this.y - mouse.y;
+      let distance = Math.sqrt(dx*dx + dy*dy);
+      if(distance < mouse.radius){
+        let angle = Math.atan2(dy, dx);
+        let force = (mouse.radius - distance)/mouse.radius;
+        this.x += Math.cos(angle)*force*3;
+        this.y += Math.sin(angle)*force*3;
+      }
+    }
+  }
+  draw(){
+    ctx.fillStyle = `rgba(74,163,255,${this.opacity})`;
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function initParticles(){
+  particlesArray = [];
+  const count = Math.floor(canvas.width/20);
+  for(let i=0;i<count;i++){ particlesArray.push(new Particle()); }
+}
+initParticles();
+
+function connectParticles(){
+  for(let a=0;a<particlesArray.length;a++){
+    for(let b=a;b<particlesArray.length;b++){
+      let dx = particlesArray[a].x - particlesArray[b].x;
+      let dy = particlesArray[a].y - particlesArray[b].y;
+      let distance = Math.sqrt(dx*dx + dy*dy);
+      if(distance < 100){
+        ctx.strokeStyle = `rgba(74,163,255,${1-distance/100})`;
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animateParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particlesArray.forEach(p => { p.update(); p.draw(); });
+  connectParticles();
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+</script>
+
+
+<!-- CONTACT SECTION -->
+<section id="project-application" style="background: #000; padding: 100px 20px; color: #ffffff; font-family: monospace;">
+    
+    <div style="text-align: center; margin-bottom: 50px;">
+        <div style="color: #ff007a; font-size: 0.7rem; letter-spacing: 5px; font-weight: bold; margin-bottom: 10px; text-transform: uppercase;">
+            [ INITIATE PROJECT UPLINK ]
+        </div>
+        <h2 style="font-size: 3rem; letter-spacing: 2px; text-transform: uppercase; margin: 0; font-weight: 800; color: #fff;">
+            PROJECT <span style="color: #00f2ff;">APPLICATION</span>
+        </h2>
+        <div style="width: 60px; height: 3px; background: #00f2ff; margin: 20px auto; box-shadow: 0 0 10px #00f2ff;"></div>
+        <p style="color: #b0a9c7; margin-top: 15px; font-weight: 300; letter-spacing: 1px;">
+            Submit your parameters for geospatial data analysis directly to our Gmail terminal.
+        </p>
+    </div>
+
+    <div id="application-wrapper">
+        <form id="project-form" action="https://formspree.io/f/mqeekvrq" method="POST" style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+            
+            <input type="hidden" name="_subject" value="New Project Application: S and M Data">
+
+            <div style="display: flex; flex-direction: column;">
+                <label style="color: #00f2ff; font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">ORGANIZATION / NAME</label>
+                <input type="text" name="name" placeholder="Entity Identifier" required 
+                       style="background: #050505; border: 1px solid #00f2ff; padding: 15px; color: #fff; border-left: 5px solid #00f2ff;">
+            </div>
+
+            <div style="display: flex; flex-direction: column;">
+                <label style="color: #00f2ff; font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">COMMUNICATION LINK</label>
+                <input type="email" name="email" placeholder="email@address.com" required 
+                       style="background: #050505; border: 1px solid #00f2ff; padding: 15px; color: #fff; border-left: 5px solid #00f2ff;">
+            </div>
+
+            <div style="display: flex; flex-direction: column;">
+                <label style="color: #00f2ff; font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">ANALYSIS MODE</label>
+                <select name="project_type" required 
+                        style="background: #050505; border: 1px solid #00f2ff; padding: 15px; color: #fff; border-left: 5px solid #00f2ff; appearance: none; cursor: pointer;">
+                    <option value="" disabled selected>Select Service...</option>
+                    <option value="GIS Mapping">GIS Mapping</option>
+                    <option value="Data Visualization">Data Visualization</option>
+                    <option value="Remote Sensing">Remote Sensing</option>
+                    <option value="Spatial Statistics">Spatial Statistics</option>
+                </select>
+            </div>
+
+            <div style="display: flex; flex-direction: column;">
+                <label style="color: #00f2ff; font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">TIMELINE URGENCY</label>
+                <select name="urgency" required 
+                        style="background: #050505; border: 1px solid #00f2ff; padding: 15px; color: #fff; border-left: 5px solid #00f2ff; appearance: none; cursor: pointer;">
+                    <option value="Standard">Standard (2-4 Weeks)</option>
+                    <option value="Priority">Priority (1 Week)</option>
+                    <option value="Critical">Immediate/Emergency</option>
+                </select>
+            </div>
+
+            <div style="grid-column: span 2; display: flex; flex-direction: column;">
+                <label style="color: #00f2ff; font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">PROJECT PARAMETERS (SCOPE)</label>
+                <textarea name="message" rows="5" placeholder="Describe your data requirements and goals..." required 
+                          style="background: #050505; border: 1px solid #00f2ff; padding: 15px; color: #fff; border-left: 5px solid #00f2ff; resize: none;"></textarea>
+            </div>
+
+            <div style="grid-column: span 2; text-align: center; margin-top: 20px;">
+                <button type="submit" id="submit-btn" style="background: #00f2ff; color: #000; border: none; padding: 18px 50px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; cursor: pointer; transition: 0.3s; box-shadow: 0 0 15px rgba(0, 242, 255, 0.4);">
+                    SUBMIT APPLICATION
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<button id="chat-trigger" style="position: fixed; bottom: 30px; right: 30px; padding: 15px 25px; background: #ff007a; color: white; border: none; border-radius: 50px; cursor: pointer; z-index: 10000; font-weight: bold; box-shadow: 0 5px 15px rgba(255,0,122,0.4); font-family: monospace;">
+    💬 MESSAGE US
+</button>
+
+<div id="chat-window" style="display: none; position: fixed; bottom: 100px; right: 30px; width: 320px; background: #050112; border: 1px solid #ff007a; border-radius: 12px; z-index: 10001; font-family: monospace; color: #fff; overflow: hidden;">
+    <div style="padding: 15px; background: rgba(255,0,122,0.1); border-bottom: 1px solid #ff007a; display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: #ff007a;">[ QUICK UPLINK ]</span>
+        <button id="close-chat" style="background:none; border:none; color:#ff007a; cursor:pointer; font-size: 24px;">&times;</button>
+    </div>
+    <div id="chat-wrapper" style="padding: 20px;">
+        <form id="chat-form" action="https://formspree.io/f/mqeekvrq" method="POST">
+            <input type="hidden" name="_subject" value="Quick Message from Web">
+            <input type="email" name="email" placeholder="Your Email" required style="width:100%; margin-bottom:10px; background:#000; border:1px solid #333; color:#fff; padding:10px;">
+            <textarea name="message" placeholder="Quick question?" required style="width:100%; height:80px; background:#000; border:1px solid #333; color:#fff; padding:10px; resize:none;"></textarea>
+            <button type="submit" id="chat-submit-btn" style="width:100%; background:#ff007a; color:#fff; border:none; padding:10px; cursor:pointer; font-weight: bold;">SEND MESSAGE</button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Function to handle submissions for ANY form (Application or Chat)
+    const handleSubmission = (formId, wrapperId, submitBtnId, successText) => {
+        const form = document.getElementById(formId);
+        const wrapper = document.getElementById(wrapperId);
+        const btn = document.getElementById(submitBtnId);
+
+        if (form) {
+            form.onsubmit = async (e) => {
+                e.preventDefault(); // STOPS THE WHITE PAGE REDIRECT
+                btn.innerText = "TRANSMITTING...";
+                btn.disabled = true;
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'Accept': 'application/json' }
+                    });
+
+                    if (response.ok) {
+                        wrapper.innerHTML = `
+                            <div style="text-align: center; padding: 40px 10px; border: 1px solid #00f2ff; background: rgba(0,242,255,0.05);">
+                                <div style="font-size: 40px; margin-bottom: 15px;">📡</div>
+                                <h3 style="color: #00f2ff;">${successText}</h3>
+                                <p style="color: #b0a9c7;">Transmission secured. Data sent to Gmail.</p>
+                                <button onclick="location.reload()" style="margin-top: 20px; background: transparent; border: 1px solid #00f2ff; color: #00f2ff; padding: 8px 15px; cursor: pointer;">NEW TRANSMISSION</button>
+                            </div>`;
+                    }
+                } catch (err) {
+                    btn.innerText = "ERROR - RETRY";
+                    btn.disabled = false;
+                }
+            };
+        }
+    };
+
+    // Apply to both forms
+    handleSubmission('project-form', 'application-wrapper', 'submit-btn', 'APPLICATION RECEIVED');
+    handleSubmission('chat-form', 'chat-wrapper', 'chat-submit-btn', 'MESSAGE RECEIVED');
+
+    // 2. Chat Window Open/Close
+    const trigger = document.getElementById('chat-trigger');
+    const windowBox = document.getElementById('chat-window');
+    const closeBtn = document.getElementById('close-chat');
+
+    trigger.onclick = () => windowBox.style.display = (windowBox.style.display === 'none') ? 'block' : 'none';
+    closeBtn.onclick = () => windowBox.style.display = 'none';
+});
+</script>
+    <style>
+        .cyber-label {
+            color: #00f2ff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            opacity: 0.8;
+            text-align: left;
+        }
+
+        .cyber-input {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            border-left: 4px solid #00f2ff;
+            padding: 14px;
+            color: #fff;
+            outline: none;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        .cyber-input:focus {
+            background: rgba(0, 242, 255, 0.08);
+            border-color: #00f2ff;
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+        }
+
+        .cyber-btn {
+            width: 100%;
+            max-width: 300px;
+            padding: 16px 30px;
+            background: #00f2ff;
+            color: #050112;
+            border: none;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cyber-btn:hover {
+            background: #ffffff;
+            box-shadow: 0 0 25px rgba(0, 242, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        @keyframes cyberBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            #cyberForm { grid-template-columns: 1fr; }
+            #cyberForm div { grid-column: span 1 !important; }
+        }
+    </style>
+
+    <script>
+        const chatBtn = document.getElementById('chat-trigger');
+
+// This "if" check is the magic fix. 
+// It says: "Only run the next part if the button actually exists."
+if (chatBtn) { 
+    chatBtn.addEventListener('click', function() {
+        document.getElementById('chat-window').classList.toggle('chat-open');
+    });
+}
+
+                      
+            const btn = document.getElementById('submitBtn');
+const statusDiv = document.getElementById('formStatus');
+const bar = document.getElementById('progressBar');
+const success = document.getElementById('successMessage');
+const statusText = document.getElementById('statusText');
+
+if (btn) {
+    btn.addEventListener('click', () => {
+        // Switch to loading state
+        btn.style.display = 'none';
+        statusDiv.style.display = 'block';
+
+        let progress = 0;
+        const interval = setInterval(() => {
+            // Simulate varied data packet speeds
+            progress += Math.floor(Math.random() * 20) + 5;
+
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(interval);
+                statusText.innerText = "TRANSMISSION COMPLETE";
+
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                    success.style.display = 'block';
+                }, 600);
+            }
+
+            bar.style.width = progress + '%';
+        }, 250);
+    });
+}
+
+ 
+    </script>
+<footer style="background: #050112; padding: 80px 60px 30px 60px; border-top: 1px solid rgba(0, 242, 255, 0.1); font-family: 'Poppins', sans-serif; position: relative;">
+    
+    <div style="max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 50px;" id="footerGrid">
+        
+        <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                <img src="logo.png" alt="Logo" style="height: 45px; border-radius: 4px; filter: drop-shadow(0 0 5px #00f2ff);">
+                <strong style="font-size: 1.4rem; color: #fff; letter-spacing: 1px;">S&M <span style="color: #00f2ff;">D.A.S.</span></strong>
+            </div>
+            <p style="color: #b0a9c7; font-size: 0.9rem; max-width: 350px; line-height: 1.8;">
+                Leading the frontier in Geospatial Intelligence and Data Analysis. Turning complex spatial data into actionable insights.
+            </p>
+            <div style="margin-top: 25px; font-family: monospace; color: #00f2ff; font-size: 0.8rem; letter-spacing: 1px;">
+                LOC_COORDS: 11.2541° N, 124.0257° E <br>
+                DAANBANTAYAN, CEBU, PH
+            </div>
+        </div>
+
+        <div>
+            <h4 style="color: #fff; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 25px; border-left: 3px solid #ff007a; padding-left: 10px;">Quick Uplinks</h4>
+            <ul style="list-style: none; padding: 0;">
+                <li style="margin-bottom: 12px;"><a href="#hero" class="footer-link">Home Terminal</a></li>
+                <li style="margin-bottom: 12px;"><a href="#about" class="footer-link">Operational Story</a></li>
+                <li style="margin-bottom: 12px;"><a href="#services" class="footer-link">Service Modules</a></li>
+                <li style="margin-bottom: 12px;"><a href="#contact" class="footer-link">Support Uplink</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h4 style="color: #fff; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 25px; border-left: 3px solid #00f2ff; padding-left: 10px;">Social Sync</h4>
+            <div style="display: flex; gap: 15px;">
+                <a href="#" class="social-icon">FB</a>
+                <a href="#" class="social-icon">LI</a>
+                <a href="#" class="social-icon">X</a>
+                <a href="#" class="social-icon">IG</a>
+            </div>
+            <p style="color: #b0a9c7; font-size: 0.75rem; margin-top: 20px;">
+                Follow for real-time data visualisations and hub updates.
+            </p>
+        </div>
+    </div>
+
+    <div style="margin-top: 60px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center;">
+        <p style="color: #444; font-size: 0.7rem; letter-spacing: 1px;">
+            &copy; 2026 S&M DATA ANALYSIS SERVICES. ALL SYSTEMS OPERATIONAL.
+        </p>
+    </div>
+
+   
+</footer>
+
+<style>
+    .footer-link {
+        color: #b0a9c7;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: 0.3s;
+    }
+    .footer-link:hover {
+        color: #00f2ff;
+        padding-left: 5px;
+    }
+
+    .social-icon {
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(0, 242, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #00f2ff;
+        text-decoration: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        transition: 0.3s;
+        border-radius: 4px;
+    }
+    .social-icon:hover {
+        background: #00f2ff;
+        color: #050112;
+        box-shadow: 0 0 15px #00f2ff;
+        transform: translateY(-3px);
+    }
+
+    .radar-top {
+        position: absolute;
+        right: 40px;
+        bottom: 30px;
+        width: 45px;
+        height: 45px;
+        background: transparent;
+        border: 1px solid #ff007a;
+        color: #ff007a;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+    .radar-top:hover {
+        background: #ff007a;
+        color: #fff;
+        box-shadow: 0 0 20px #ff007a;
+    }
+    
+    /* Radar pulse effect */
+    .radar-top::after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border: 1px solid #ff007a;
+        border-radius: 50%;
+        animation: radarPulse 2s infinite;
+    }
+
+    @keyframes radarPulse {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(2); opacity: 0; }
+    }
+
+    @media (max-width: 900px) {
+        #footerGrid { grid-template-columns: 1fr !important; text-align: center; }
+        footer div[style*="display: flex"] { justify-content: center; }
+        .radar-top { position: relative; right: auto; bottom: auto; margin: 20px auto; }
+    }
+</style>
+</section>
+
+<!-- --- SCRIPTS --- -->
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. GSAP INITIALIZATION
+    gsap.registerPlugin(ScrollTrigger);
+
+    // 2. SELECT ELEMENTS
+    const cursor = document.getElementById('custom-cursor');
+    const glitchSound = document.getElementById('glitch-sound');
+    const learnMoreBtn = document.getElementById('learnMoreBtn');
+    const adventureBtn = document.getElementById('adventureBtn');
+    const adventureGallery = document.getElementById('adventureGallery');
+    const moreInfo = document.getElementById('moreInfo');
+    const mainBtnWrap = document.getElementById('btnContainer');
+    const slides = document.querySelectorAll('.img-node');
+    const statNumbers = document.querySelectorAll('.stat-number');
+
+    // --- 3. CUSTOM RETICLE CURSOR LOGIC ---
+    if (cursor) {
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1,
+                ease: "power2.out"
+            });
+        });
+
+        document.querySelectorAll('a, button, .img-node, .project-card, .hud-card').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('cursor-hover'));
+        });
+    }
+
+    // --- 4. SYSTEM LOADER & "THE BIG REVEAL" ENTRANCE ---
+    const loadTl = gsap.timeline({
+        onComplete: () => {
+            document.body.classList.add('init-complete');
+            ScrollTrigger.refresh();
+        }
+    });
+
+    loadTl
+        // 1. Progress Bar filling
+        .to("#loader-bar", { width: "100%", duration: 2, ease: "power2.inOut" })
+        .to("#loader-perc", { 
+            innerText: 100, 
+            duration: 2, 
+            snap: { innerText: 1 },
+            onUpdate: function() { 
+                document.getElementById('loader-perc').innerHTML = Math.floor(this.targets()[0].innerText) + "%"; 
+            }
+        }, "<")
+        // 2. Access Granted State
+        .to("#loader-text", { 
+            innerHTML: "DECRYPTING_FEATURES...", 
+            duration: 0.3,
+            onStart: () => {
+                if (glitchSound) {
+                    glitchSound.volume = 0.3;
+                    glitchSound.play().catch(e => {});
+                }
+            }
+        })
+        // 3. Slide Loader Out
+        .to("#loader", { y: "-100%", duration: 1, ease: "expo.inOut", delay: 0.5 })
+        
+        // 4. THE INCREDIBLE TRANSITION (The Reveal)
+        // Everything "flies" in from below with a stagger
+        .fromTo("#hero h1, #hero p", 
+            { opacity: 0, y: 50, scale: 0.9 }, 
+            { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: "power4.out", stagger: 0.2 }, 
+            "-=0.5")
+            
+        .fromTo(".project-card", 
+            { opacity: 0, y: 100, rotationX: -15 }, 
+            { opacity: 1, y: 0, rotationX: 0, duration: 1, ease: "back.out(1.2)", stagger: 0.15 }, 
+            "-=0.8")
+            
+        .fromTo(".hud-card", 
+            { opacity: 0, scale: 0.5, filter: "blur(10px)" }, 
+            { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.8, ease: "expo.out", stagger: 0.1 }, 
+            "-=1")
+
+        .add(() => {
+            initSlideshow();
+        });
+
+    // --- 5. TEXT SCRAMBLE LOGIC ---
+    function scrambleText(element) {
+        const chars = "!<>-_\\/[]{}—=+*^?#________";
+        const originalText = element.innerText;
+        let iteration = 0;
+        const interval = setInterval(() => {
+            element.innerText = originalText.split("")
+                .map((letter, index) => {
+                    if(index < iteration) return originalText[index];
+                    return chars[Math.floor(Math.random() * chars.length)];
+                })
+                .join("");
+            if(iteration >= originalText.length) clearInterval(interval);
+            iteration += 1 / 3;
+        }, 30);
+    }
+
+    document.querySelectorAll('h2').forEach(header => {
+        ScrollTrigger.create({
+            trigger: header,
+            start: "top 85%",
+            onEnter: () => scrambleText(header)
+        });
+    });
+
+    // --- 6. HERO SLIDESHOW LOGIC ---
+    function initSlideshow() {
+        if (slides.length > 0) {
+            gsap.set(slides, { opacity: 0 });
+            gsap.set(slides[0], { opacity: 1 });
+            let currentSlide = 0;
+            setInterval(() => {
+                gsap.to(slides[currentSlide], { opacity: 0, duration: 1 });
+                currentSlide = (currentSlide + 1) % slides.length;
+                gsap.to(slides[currentSlide], { opacity: 1, duration: 1 });
+            }, 4000);
+        }
+    }
+
+    // --- 7. PROGRESS BAR & BACK TO TOP ---
+    window.onscroll = function() {
+        let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        let scrolled = (winScroll / height) * 100;
+        let bar = document.getElementById("scroll-progress");
+        if(bar) bar.style.width = scrolled + "%";
+
+        const topBtn = document.getElementById("backToTop");
+        if (topBtn) {
+            if (winScroll > 300) {
+                topBtn.style.opacity = "1";
+                topBtn.style.pointerEvents = "auto";
+                topBtn.style.transform = "translateY(0)";
+            } else {
+                topBtn.style.opacity = "0";
+                topBtn.style.pointerEvents = "none";
+                topBtn.style.transform = "translateY(30px)";
+            }
+        }
+    };
+
+    // --- 8. STAT COUNTER ---
+    function animateStats() {
+        statNumbers.forEach(stat => {
+            const target = +stat.getAttribute('data-target') || 0;
+            gsap.to(stat, {
+                innerText: target,
+                duration: 2,
+                snap: { innerText: 1 },
+                ease: "power1.out",
+                onUpdate: function() { stat.innerHTML = Math.floor(stat.innerText); }
+            });
+        });
+    }
+
+    // --- 9. BUTTONS & UI TOGGLES ---
+    if (learnMoreBtn && moreInfo) {
+        learnMoreBtn.addEventListener('click', () => {
+            moreInfo.style.display = 'block';
+            if (mainBtnWrap) mainBtnWrap.style.display = 'none';
+            gsap.fromTo(moreInfo, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, onComplete: animateStats });
+            document.querySelectorAll('.reveal-item').forEach(item => item.classList.add('active'));
+            learnMoreBtn.textContent = 'Showing Details';
+        });
+    }
+
+    if (adventureBtn && adventureGallery) {
+        adventureBtn.addEventListener('click', () => {
+            if (adventureGallery.style.display === 'none' || adventureGallery.style.display === '') {
+                adventureGallery.style.display = 'block';
+                adventureBtn.textContent = 'Hide Adventures';
+                adventureGallery.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                adventureGallery.style.display = 'none';
+                adventureBtn.textContent = 'Company Adventures';
+            }
+        });
+    }
+
+    // --- 10. FORM SUBMISSION ---
+    const handleSubmission = (formId, wrapperId, successTitle) => {
+        const form = document.getElementById(formId);
+        const wrapper = document.getElementById(wrapperId);
+        if (form && wrapper) {
+            form.onsubmit = async (e) => {
+                e.preventDefault();
+                const btn = form.querySelector('button');
+                btn.disabled = true;
+                btn.innerHTML = `[ UPLINKING... ]`;
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (response.ok) {
+                        gsap.to(wrapper, {opacity: 0, duration: 0.3, onComplete: () => {
+                            wrapper.innerHTML = `<h3 class="glitch-text" style="color:#ff007a;">${successTitle}</h3><p>Data Encrypted.</p>`;
+                            gsap.to(wrapper, {opacity: 1});
+                        }});
+                    }
+                } catch (err) {
+                    btn.innerHTML = "⚠️ ERROR";
+                    setTimeout(() => { btn.disabled = false; btn.innerHTML = "RETRY"; }, 2000);
+                }
+            };
+        }
+    };
+
+    handleSubmission('main-app-form', 'main-app-wrapper', 'APPLICATION RECEIVED');
+    handleSubmission('chat-form', 'chat-wrapper', 'MESSAGE RECEIVED'); 
+
+    // --- 11. BACKGROUND PARTICLES ---
+    const pContainer = document.getElementById('particles-container');
+    if (pContainer) {
+        for (let i = 0; i < 50; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 3 + 1 + 'px';
+            p.style.width = size; p.style.height = size;
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = Math.random() * 100 + 'vh';
+            pContainer.appendChild(p);
+            gsap.to(p, {
+                y: "-=" + (Math.random() * 150 + 50),
+                x: "+=" + (Math.random() * 40 - 20),
+                opacity: 0.1, duration: Math.random() * 5 + 5,
+                repeat: -1, yoyo: true, ease: "sine.inOut"
+            });
+        }
+    }
+});
+
+window.searchContent = function() {
+    const inputStr = document.getElementById('search').value.toLowerCase();
+    document.querySelectorAll('section').forEach(sec => {
+        sec.style.display = sec.textContent.toLowerCase().includes(inputStr) ? 'block' : 'none';
+    });
+};
+</script>
+    
+</body>
+</html>
